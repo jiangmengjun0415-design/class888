@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>叭叭配配樂 💕 高三八班命定抽CP</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      width: 100vw;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #ffe6f0 0%, #fff2f8 45%, #f5e8ff 100%);
+      color: #5c3a4d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 28px;
+      position: relative;
+    }
+
+    /* 背景漂浮愛心與光點 */
+    .bg-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 20px;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.5;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(25deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* 頂部標題與音樂按鈕 */
+    header {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+      position: relative;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .class-badge {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #ffb8d2;
+      color: #e05688;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(255, 133, 179, 0.15);
+    }
+
+    .music-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #ffb8d2;
+      color: #d64579;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(255, 133, 179, 0.15);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .music-btn:active {
+      transform: scale(0.94);
+    }
+
+    .title-wrap {
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 7vw, 38px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #ff5e95, #ff85b3, #b366ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(255, 117, 168, 0.22));
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #9c6b84;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* 主遊戲區：兩張大牌 */
+    main {
+      width: 100%;
+      max-width: 520px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 2;
+      margin: 10px 0;
+    }
+
+    .cards-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(14px, 4vw, 26px);
+    }
+
+    .card {
+      width: clamp(145px, 42vw, 200px);
+      height: clamp(205px, 56vw, 275px);
+      border-radius: 26px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .card:hover:not(.revealed) {
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    .card:active {
+      transform: scale(0.95);
+    }
+
+    /* 翻牌水平縮放動畫（100% 避免 WebView backface 消失問題） */
+    .card.flipping {
+      animation: cardFlipAnim 0.42s ease-in-out;
+    }
+
+    @keyframes cardFlipAnim {
+      0% { transform: scaleX(1) scaleY(1); }
+      50% { transform: scaleX(0.05) scaleY(1.06); }
+      100% { transform: scaleX(1) scaleY(1); }
+    }
+
+    /* 左側男生牌 */
+    .card-boy {
+      background: linear-gradient(155deg, #dff3ff 0%, #bfe6ff 100%);
+      border: 3.5px solid #82caff;
+      box-shadow: 0 12px 26px rgba(102, 187, 255, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      color: #26699c;
+    }
+
+    .card-boy.revealed {
+      background: linear-gradient(160deg, #ffffff 0%, #ebf7ff 100%);
+      border-color: #5cb8ff;
+      box-shadow: 0 14px 30px rgba(92, 184, 255, 0.35);
+    }
+
+    /* 右側女生牌 */
+    .card-girl {
+      background: linear-gradient(155deg, #ffe0ec 0%, #ffc2da 100%);
+      border: 3.5px solid #ff8cb8;
+      box-shadow: 0 12px 26px rgba(255, 128, 178, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      color: #b53868;
+    }
+
+    .card-girl.revealed {
+      background: linear-gradient(160deg, #ffffff 0%, #fff0f6 100%);
+      border-color: #ff6ba3;
+      box-shadow: 0 14px 30px rgba(255, 107, 163, 0.35);
+    }
+
+    .card-face {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .gender-big {
+      font-size: clamp(54px, 15vw, 76px);
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 3px 10px rgba(255, 255, 255, 0.85);
+    }
+
+    .tap-hint {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      letter-spacing: 0.5px;
+    }
+
+    .role-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .card-boy .role-tag {
+      background: #dff2ff;
+      color: #2b7ab8;
+    }
+
+    .card-girl .role-tag {
+      background: #ffe3ee;
+      color: #c93b72;
+    }
+
+    .person-name {
+      font-size: clamp(26px, 7vw, 34px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #3d2433;
+      margin: 6px 0;
+      word-break: keep-all;
+    }
+
+    .card-deco-mini {
+      font-size: 18px;
+      opacity: 0.85;
+    }
+
+    /* 配對結果卡片 */
+    .result-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2.5px solid #ffb3d1;
+      border-radius: 24px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(255, 117, 168, 0.2);
+      text-align: center;
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .result-box.easter-egg {
+      border: 3px solid #ff5c97;
+      background: linear-gradient(165deg, #fff5f9 0%, #ffe6f2 100%);
+      box-shadow: 0 14px 36px rgba(255, 77, 141, 0.35);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .egg-banner {
+      display: inline-block;
+      background: linear-gradient(90deg, #ff4d8d, #ff85b3);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(255, 77, 141, 0.35);
+    }
+
+    .cp-title {
+      font-size: clamp(24px, 6.5vw, 30px);
+      font-weight: 900;
+      color: #e6397a;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff0f6;
+      border: 1.5px solid #ff9ec4;
+      color: #d63372;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 5px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .future-card {
+      background: #fff9fc;
+      border: 1.5px dashed #ffb8d4;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #5c3a4d;
+    }
+
+    .future-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e05688;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* 底部按鈕區 */
+    .actions {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .retry-btn {
+      width: 100%;
+      max-width: 280px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff669e, #ff8cb8);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 102, 158, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .retry-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(255, 102, 158, 0.48);
+    }
+
+    .retry-btn:active {
+      transform: scale(0.95);
+    }
+
+    .status-tip {
+      font-size: 13px;
+      font-weight: 700;
+      color: #b56588;
+      text-align: center;
+    }
+
+    /* 彩蛋與配對成功愛心爆發 */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99;
+      font-size: 24px;
+      animation: burstAnim 1.4s ease-out forwards;
+    }
+
+    @keyframes burstAnim {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(25deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-deco" id="bgDeco"></div>
+
+  <header>
+    <div class="top-bar">
+      <span class="class-badge">🍀 高三八班 8號幸運星</span>
+      <button class="music-btn" id="musicBtn" type="button">🎵 甜甜配樂：點我開啟</button>
+    </div>
+    <div class="title-wrap">
+      <h1>💕 叭叭配配樂 💕</h1>
+      <p class="subtitle">點擊左右兩張牌，揭曉今日命定校園 CP！</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="cards-stage">
+      <!-- 左邊：男生牌 -->
+      <div class="card card-boy" id="boyCard">
+        <div class="card-face" id="boyFront">
+          <span class="gender-big">男</span>
+          <span class="tap-hint">點我翻牌</span>
+        </div>
+        <div class="card-face hidden" id="boyBack">
+          <span class="role-tag">💙 男主角</span>
+          <div class="person-name" id="boyNameText">---</div>
+          <span class="card-deco-mini">✨</span>
+        </div>
+      </div>
+
+      <!-- 右邊：女生牌 -->
+      <div class="card card-girl" id="girlCard">
+        <div class="card-face" id="girlFront">
+          <span class="gender-big">女</span>
+          <span class="tap-hint">點我翻牌</span>
+        </div>
+        <div class="card-face hidden" id="girlBack">
+          <span class="role-tag">💗 女主角</span>
+          <div class="person-name" id="girlNameText">---</div>
+          <span class="card-deco-mini">🌸</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 配對結果區 -->
+    <div class="result-box hidden" id="resultBox">
+      <div class="egg-banner hidden" id="eggBanner">💖 隱藏版命定彩蛋觸發！💖</div>
+      <div class="cp-title" id="cpTitle">【 兆婷 CP 】</div>
+      <div class="score-pill" id="scorePill">💘 心動適配指數：99%</div>
+      <div class="future-card">
+        <span class="future-label">🔮 命運水晶球・未來劇本</span>
+        <div id="futureText"></div>
+      </div>
+    </div>
+  </main>
+
+  <div class="actions">
+    <p class="status-tip" id="statusTip">👆 請先點開左邊「男」牌與右邊「女」牌</p>
+    <button class="retry-btn hidden" id="retryBtn" type="button">🔄 再抽一次</button>
+  </div>
+
+  <script>
+    // 名單資料
+    const BOYS = [
+      "毛紫珩", "王柏翔", "何兆鈞", "吳紀佑", "李茗錡",
+      "張燁榮", "梁崇恩", "郭丞洋", "陳宗煒", "陳柏凱",
+      "陳柏諭", "黃壬暉", "黃博瑞", "黃睦翔", "楊鈞閎",
+      "趙宗鈜", "蔡承祐", "薛仲翔", "莊承翰", "王雋佑",
+      "王承皓", "吳宗諺", "林亮深", "陳彥呈", "鄭相甫",
+      "陳孝榮", "謝汯佑"
+    ];
+
+    const GIRLS = [
+      "徐于婷", "王亭雯", "吳若歆", "吳瑜蒨", "周怡琇",
+      "胡靖妤", "夏瑜仙", "陳畇彤", "黃子嘉", "黃律熒",
+      "劉采叡", "蔣孟均", "謝雨彤", "陳睿婕", "薛以晨",
+      "蘇郁筠", "呂亭葳", "鍾欣辰"
+    ];
+
+    // 趣味未來劇本庫
+    const FUTURES = [
+      "兩個人在晚自習傳紙條傳到被巡堂老師盯上，結果上大學後發現選到同一堂通識課，直接從教室後排一路坐到婚禮主桌！",
+      "表面上在班上裝作很不熟，其實每天都在偷偷看對方的限時動態；畢業旅行在遊覽車上並肩睡著後，全班直接原地起鬨幫他們拍合照。",
+      "一起去合作社買飲料永遠能挑到最後一瓶最夯的口味，默契好到連段考猜選擇題都能錯一模一樣的選項，註定一輩子綁在一起！",
+      "放學後總是一起留在教室討論功課到夕陽西下，結果題目沒解幾題，倒是把彼此從國小到高中的黑歷史全部聊完了。",
+      "一個負責在前面衝鋒陷陣搞怪，一個在旁邊笑到停不下來；十年後同學會大家還在單身，只有這對已經準備發喜帖了！",
+      "每次分組報告都會莫名其妙被分在同一組，從一開始互相嫌棄到後來一個眼神就懂對方要講什麼，根本是高三八班最強神仙搭檔。",
+      "畢業典禮那天兩個人都嘴硬說不會哭，結果在操場拍完最後一張合照後一起紅了眼眶，約好就算在不同縣市讀大學也要每個月見面！",
+      "看起來八竿子打不著的兩個人，其實私底下超合拍！一起騎車去吃宵夜、逛夜市永遠不會吵架，是那種會讓身邊朋友墨鏡戴不完的甜寵組合。",
+      "某天體育課借了一把傘之後就再也沒還過，因為這把傘直接成了兩個人每天放學順路走去搭車的最佳藉口！",
+      "兩個人都超級傲嬌，全班都看得出來他們互相有好感，只有當事人還在死鴨子嘴硬，預計在大學第一個聖誕節正式官宣！"
+    ];
+
+    // DOM 元素
+    const boyCard = document.getElementById("boyCard");
+    const girlCard = document.getElementById("girlCard");
+    const boyFront = document.getElementById("boyFront");
+    const boyBack = document.getElementById("boyBack");
+    const girlFront = document.getElementById("girlFront");
+    const girlBack = document.getElementById("girlBack");
+    const boyNameText = document.getElementById("boyNameText");
+    const girlNameText = document.getElementById("girlNameText");
+
+    const resultBox = document.getElementById("resultBox");
+    const eggBanner = document.getElementById("eggBanner");
+    const cpTitle = document.getElementById("cpTitle");
+    const scorePill = document.getElementById("scorePill");
+    const futureText = document.getElementById("futureText");
+    const statusTip = document.getElementById("statusTip");
+    const retryBtn = document.getElementById("retryBtn");
+    const musicBtn = document.getElementById("musicBtn");
+
+    // 遊戲狀態
+    let selectedBoy = null;
+    let selectedGirl = null;
+    let isBoyFlipped = false;
+    let isGirlFlipped = false;
+
+    // 產生背景漂浮愛心
+    function initFloatingHearts() {
+      const bgDeco = document.getElementById("bgDeco");
+      const icons = ["💗", "💕", "✨", "🌸", "💖"];
+      for (let i = 0; i < 16; i++) {
+        const span = document.createElement("span");
+        span.className = "floating-heart";
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${Math.random() * 96}%`;
+        span.style.animationDuration = `${8 + Math.random() * 9}s`;
+        span.style.animationDelay = `${Math.random() * 8}s`;
+        span.style.fontSize = `${14 + Math.random() * 14}px`;
+        bgDeco.appendChild(span);
+      }
+    }
+
+    // 愛心爆發特效
+    function triggerHeartBurst(count = 18) {
+      const icons = ["💖", "💕", "💘", "✨", "🌸"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "burst-heart";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = `${30 + Math.random() * 40}%`;
+        el.style.top = `${35 + Math.random() * 25}%`;
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 70 + Math.random() * 150;
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist - 40}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    // 取名字裡任意兩字組成雙字 CP 名
+    function makeTwoCharCpName(boy, girl) {
+      // 彩蛋：何兆鈞 + 徐于婷 固定叫「兆婷」
+      if (boy === "何兆鈞" && girl === "徐于婷") {
+        return "兆婷";
+      }
+      // 從男生名字（去掉姓氏優先，若兩字則任選）與女生名字各取一字
+      const boyChars = boy.length >= 3 ? [boy[1], boy[2]] : [...boy];
+      const girlChars = girl.length >= 3 ? [girl[1], girl[2]] : [...girl];
+      const charB = boyChars[Math.floor(Math.random() * boyChars.length)];
+      const charG = girlChars[Math.floor(Math.random() * girlChars.length)];
+      return `${charB}${charG}`;
+    }
+
+    // 翻開男生牌
+    function flipBoyCard() {
+      startMusicOnce();
+      if (isBoyFlipped) return;
+      isBoyFlipped = true;
+      selectedBoy = BOYS[Math.floor(Math.random() * BOYS.length)];
+
+      playFlipSound(523.25); // C5
+      boyCard.classList.add("flipping");
+      setTimeout(() => {
+        boyFront.classList.add("hidden");
+        boyBack.classList.remove("hidden");
+        boyCard.classList.add("revealed");
+        boyNameText.textContent = selectedBoy;
+      }, 200);
+
+      setTimeout(() => {
+        boyCard.classList.remove("flipping");
+        checkPairComplete();
+      }, 420);
+    }
+
+    // 翻開女生牌
+    function flipGirlCard() {
+      startMusicOnce();
+      if (isGirlFlipped) return;
+      isGirlFlipped = true;
+      selectedGirl = GIRLS[Math.floor(Math.random() * GIRLS.length)];
+
+      playFlipSound(659.25); // E5
+      girlCard.classList.add("flipping");
+      setTimeout(() => {
+        girlFront.classList.add("hidden");
+        girlBack.classList.remove("hidden");
+        girlCard.classList.add("revealed");
+        girlNameText.textContent = selectedGirl;
+      }, 200);
+
+      setTimeout(() => {
+        girlCard.classList.remove("flipping");
+        checkPairComplete();
+      }, 420);
+    }
+
+    // 檢查是否兩張都翻開
+    function checkPairComplete() {
+      if (isBoyFlipped && !isGirlFlipped) {
+        statusTip.textContent = "👉 再點開右邊的「女」牌就能配對囉！";
+        return;
+      }
+      if (!isBoyFlipped && isGirlFlipped) {
+        statusTip.textContent = "👈 再點開左邊的「男」牌就能配對囉！";
+        return;
+      }
+
+      // 兩張皆已翻開，生成 CP 結果
+      const isSpecialEgg = (selectedBoy === "何兆鈞" && selectedGirl === "徐于婷");
+      const cpShortName = makeTwoCharCpName(selectedBoy, selectedGirl);
+
+      cpTitle.textContent = `【 ${cpShortName} CP 】`;
+
+      if (isSpecialEgg) {
+        resultBox.classList.add("easter-egg");
+        eggBanner.classList.remove("hidden");
+        scorePill.textContent = "💖 心動適配指數：999%（甜度破表！）";
+        futureText.textContent =
+          "從高三八班的課桌椅到未來的每一站，不管走到哪裡都會默默把對方放在心上！全班公認的傳說級神仙眷侶，連操場的晚霞與夏天的微風都在幫你們應援，幸福指數直接突破天際！";
+        triggerHeartBurst(34);
+        playMatchChord(true);
+      } else {
+        resultBox.classList.remove("easter-egg");
+        eggBanner.classList.add("hidden");
+        const score = Math.floor(Math.random() * 36) + 65; // 65% ~ 100%
+        const heartIcon = score >= 90 ? "💘" : score >= 80 ? "💕" : "💓";
+        scorePill.textContent = `${heartIcon} 心動適配指數：${score}%`;
+        futureText.textContent = FUTURES[Math.floor(Math.random() * FUTURES.length)];
+        triggerHeartBurst(16);
+        playMatchChord(false);
+      }
+
+      resultBox.classList.remove("hidden");
+      retryBtn.classList.remove("hidden");
+      statusTip.textContent = "✨ 截圖傳到班群分享這對神仙組合吧！";
+    }
+
+    // 重置遊戲（再抽一次）
+    function resetGame() {
+      startMusicOnce();
+      playFlipSound(440);
+
+      isBoyFlipped = false;
+      isGirlFlipped = false;
+      selectedBoy = null;
+      selectedGirl = null;
+
+      boyCard.classList.remove("revealed");
+      girlCard.classList.remove("revealed");
+      boyBack.classList.add("hidden");
+      boyFront.classList.remove("hidden");
+      girlBack.classList.add("hidden");
+      girlFront.classList.remove("hidden");
+
+      resultBox.classList.add("hidden");
+      retryBtn.classList.add("hidden");
+      statusTip.textContent = "👆 請先點開左邊「男」牌與右邊「女」牌";
+    }
+
+    boyCard.addEventListener("click", flipBoyCard);
+    girlCard.addEventListener("click", flipGirlCard);
+    retryBtn.addEventListener("click", resetGame);
+
+    // ==========================================
+    // 甜甜八音盒 Web Audio API 配樂與音效引擎
+    // ==========================================
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicStartedOnce = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // 甜美八音盒旋律 (C大調溫暖圓舞曲風)
+    const SWEET_MELODY = [
+      { freq: 523.25, dur: 0.45 }, // C5
+      { freq: 659.25, dur: 0.45 }, // E5
+      { freq: 783.99, dur: 0.45 }, // G5
+      { freq: 880.00, dur: 0.45 }, // A5
+      { freq: 783.99, dur: 0.90 }, // G5
+      { freq: 659.25, dur: 0.45 }, // E5
+      { freq: 587.33, dur: 0.45 }, // D5
+      { freq: 659.25, dur: 0.45 }, // E5
+      { freq: 698.46, dur: 0.45 }, // F5
+      { freq: 587.33, dur: 0.90 }, // D5
+      { freq: 523.25, dur: 0.45 }, // C5
+      { freq: 587.33, dur: 0.45 }, // D5
+      { freq: 659.25, dur: 0.45 }, // E5
+      { freq: 783.99, dur: 0.45 }, // G5
+      { freq: 1046.50, dur: 0.90 }, // C6
+      { freq: 880.00, dur: 0.45 }, // A5
+      { freq: 783.99, dur: 0.45 }, // G5
+      { freq: 659.25, dur: 0.90 }  // E5
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playMusicBoxNote(freq, duration = 0.5, volume = 0.06) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const overtone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.35);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + duration + 0.4);
+      overtone.stop(now + duration + 0.4);
+    }
+
+    function scheduleNextNote() {
+      if (!isMusicPlaying) return;
+      const item = SWEET_MELODY[noteIndex % SWEET_MELODY.length];
+      playMusicBoxNote(item.freq, item.dur, 0.055);
+      noteIndex++;
+      melodyTimer = setTimeout(scheduleNextNote, item.dur * 1000);
+    }
+
+    function startMusic() {
+      ensureAudioContext();
+      if (isMusicPlaying) return;
+      isMusicPlaying = true;
+      musicBtn.textContent = "🎵 甜甜配樂：開";
+      scheduleNextNote();
+    }
+
+    function stopMusic() {
+      isMusicPlaying = false;
+      clearTimeout(melodyTimer);
+      musicBtn.textContent = "🔇 甜甜配樂：關";
+    }
+
+    function startMusicOnce() {
+      if (!musicStartedOnce) {
+        musicStartedOnce = true;
+        startMusic();
+      }
+    }
+
+    function playFlipSound(freq) {
+      ensureAudioContext();
+      playMusicBoxNote(freq, 0.25, 0.08);
+    }
+
+    function playMatchChord(isEgg) {
+      ensureAudioContext();
+      const chord = isEgg ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((f, idx) => {
+        setTimeout(() => playMusicBoxNote(f, 0.6, 0.075), idx * 90);
+      });
+    }
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      musicStartedOnce = true;
+      if (isMusicPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    // 初始化畫面
+    initFloatingHearts();
+  </script>
+</body>
+</html>
